@@ -14,7 +14,8 @@ Sistem automasi konten Meta Threads, kurasi X, dan laporan operasional via Teleg
 
 2. **Agent 2 — Copywriter & Strict Anti-Bot QC ([`src/copywriter_agent.py`](src/copywriter_agent.py))**
    - **Context-Aware Anti-Repetition**: membaca hingga **10 naskah terakhir** di `Log_Performa` dan melarang pengulangan kalimat pembuka (*hook*) yang serupa.
-   - **Rotasi Angle Dinamis**: *Honest Micro-Review* (wajib menyebut 1 kekurangan minor/trade-off realistis), *Problem-Specific Story*, *Comparison*, dan *Casual Thought / Question*.
+   - **Rotasi Angle Dinamis**: *Honest Micro-Review* (wajib menyebut 1 kekurangan minor/trade-off realistis), *Problem-Specific Story*, *Comparison*, *Casual Thought / Question*, serta 4 angle funnel (*Masalah Dulu Baru Produk*, *Kesalahan Umum Saat Beli*, *Checklist Sebelum Beli*, *Sebelum-Sesudah*). Pola SOFT_AFFILIATE: masalah audiens → value → produk masuk belakangan.
+   - **Satu produk jadi banyak konten**: saat antrean organik kosong, agent menurunkan ide organik 'pemanasan' (pengalaman, kesalahan umum, diskusi, checklist) dari kolom `Masalah_dan_Keunggulan` produk affiliate yang menunggu, tanpa nama produk/link.
    - **QC Validator Ketat (maks 3x regenerasi otomatis)**: menolak frasa klise AI/affiliate (`"sering kesel gak sih"`, `"pernah gak sih"`, `"jujur seneng banget"`, `"tanpa bikin kantong jebol"`, `"bikin mundur teratur"`, `"spill link"`, `"auto rapi"`, `"wajib punya"`, `"solusi terbaik"`, `"langsung check out"`, dll.), penomoran `1/2` / `2/2`, hashtag, bullet list kaku, lebih dari 1 emoji, URL bocor di utas utama, dan kapitalisasi tidak konsisten.
 
 3. **Agent 3 — Visual Gatekeeper, Publisher & Telegram ([`src/publishers.py`](src/publishers.py))**

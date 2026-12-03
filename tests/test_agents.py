@@ -1194,3 +1194,36 @@ def test_auto_photo_finder_serper_and_google_cse() -> None:
 
 
 
+
+
+def test_product_derived_organic_ideas_have_no_product_name_or_link() -> None:
+    from src.copywriter_agent import ANGLE_SPECS
+    from src.shopee_hunter import build_auto_organic_row, build_product_derived_organic_ideas
+
+    row = ProductRow(
+        row_number=5,
+        product_id="9",
+        status="PENDING",
+        kategori="Meja Kerja",
+        nama_produk="Rak Monitor Bambu XYZ",
+        harga_kisaran="Rp89.000",
+        masalah_dan_keunggulan="Kabel meja berantakan dan leher pegal. Rak bantu naikkan monitor.",
+        link_affiliate="https://s.shopee.co.id/abc",
+        url_foto_publik="https://example.com/a.jpg",
+        catatan_user_untuk_ai="",
+        sumber="SHEET_MANUAL",
+        tipe_konten="SOFT_AFFILIATE",
+    )
+    ideas = build_product_derived_organic_ideas([row])
+    assert len(ideas) == 4
+    assert {i["tipe_konten"] for i in ideas} >= {"ORGANIK_OPINI", "ORGANIK_TIPS", "ORGANIK_DISKUSI"}
+    for idea in ideas:
+        blob = " ".join(idea.values()).lower()
+        assert "xyz" not in blob and "shopee" not in blob and "http" not in blob
+
+    auto = build_auto_organic_row({}, recent_logs=[], queue_rows=[row])
+    assert auto.link_affiliate == "" and auto.tipe_konten.startswith("ORGANIK_")
+    assert "Kabel meja berantakan" in auto.masalah_dan_keunggulan
+
+    names = {name for name, _ in ANGLE_SPECS}
+    assert {"masalah_dulu_baru_produk", "kesalahan_umum_beli", "checklist_sebelum_beli", "sebelum_sesudah"} <= names

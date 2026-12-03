@@ -84,6 +84,22 @@ ANGLE_SPECS: tuple[tuple[str, str], ...] = (
         "casual_thought",
         "Casual Thought / Question: Cukup 1 sampai 3 kalimat pendek yang santai dan memancing komentar/diskusi alami, tanpa nada promosi.",
     ),
+    (
+        "masalah_dulu_baru_produk",
+        "Masalah Dulu, Produk Belakangan: Kalimat pembuka WAJIB tentang masalah/situasi yang dirasakan orang (bukan nama produk atau kata 'beli/cek'). Kasih 1 wawasan atau penyebab sebenarnya dari masalah itu, baru di kalimat terakhir produk muncul sambil lalu sebagai salah satu cara yang pernah dicoba.",
+    ),
+    (
+        "kesalahan_umum_beli",
+        "Kesalahan Umum Saat Beli: Ceritakan 1 kesalahan yang sering terjadi saat memilih barang kategori ini (ukuran, kompatibilitas, bahan) dan cara menghindarinya. Produk disebut hanya sebagai contoh yang kebetulan pas, tanpa nada jualan.",
+    ),
+    (
+        "checklist_sebelum_beli",
+        "Checklist Sebelum Beli: Beri 2-3 hal yang perlu dicek sebelum membeli barang kategori ini, ditulis mengalir dalam kalimat (bukan bullet/angka). Produk masuk terakhir sebagai barang yang lolos pengecekan itu.",
+    ),
+    (
+        "sebelum_sesudah",
+        "Storytelling Sebelum-Sesudah: Gambarkan kondisi sebelumnya yang merepotkan secara spesifik, lalu apa yang berubah setelah pakai barang ini, termasuk 1 hal yang masih kurang sempurna.",
+    ),
 )
 
 MAX_QC_RETRIES = 3
@@ -362,6 +378,7 @@ def generate_copywriting(
     else:
         type_rules = (
             "TIPE KONTEN SAAT INI: SOFT_AFFILIATE (ulasan ringan/cerita manusiawi).\n"
+            "- POLA WAJIB: mulai dari masalah yang dirasakan audiens, beri 1 wawasan/value berguna, baru produk disebut belakangan secara natural. DILARANG membuka dengan nama produk atau kalimat jualan.\n"
             "- `threads_main_post`: DILARANG menulis URL/link apa pun. TIDAK wajib menulis 'link di reply bawah ya' pada setiap postingan — biarkan utas utama berdiri natural seperti review/cerita murni.\n"
             "- `threads_reply_text`: 1 kalimat santai dan variatif dari penulis yang menyertakan `link_affiliate` (JANGAN pakai kalimat template 'Ini ya link...').\n"
             "- `x_draft_post`: Kurasi ringkas X (maks 270 karakter) + `link_affiliate`."

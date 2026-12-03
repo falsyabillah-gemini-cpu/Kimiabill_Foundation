@@ -262,10 +262,74 @@ def determine_content_slot(
     )
 
 
+PRODUCT_DERIVED_ORGANIC_TEMPLATES: tuple[tuple[str, str, str], ...] = (
+    (
+        "ORGANIK_OPINI",
+        "Pengalaman soal masalah: {masalah_pendek}",
+        "Cerita pengalaman pribadi yang spesifik soal masalah ini: {masalah}. Fokus ke kejadian kecil dan penyebab aslinya, JANGAN menyebut produk apa pun.",
+    ),
+    (
+        "ORGANIK_TIPS",
+        "Kesalahan umum soal {kategori}",
+        "Tips soal kesalahan yang sering terjadi di kategori {kategori} terkait masalah ini: {masalah}. Beri 1 cara menghindarinya, JANGAN menyebut produk atau merek.",
+    ),
+    (
+        "ORGANIK_DISKUSI",
+        "Tanya audiens soal {kategori}",
+        "Pertanyaan terbuka ringan soal kebiasaan orang menghadapi masalah ini: {masalah}. JANGAN menyebut produk atau merek.",
+    ),
+    (
+        "ORGANIK_TIPS",
+        "Checklist sebelum beli {kategori}",
+        "Tips 2-3 hal yang perlu dicek sebelum membeli barang kategori {kategori} supaya tidak menyesal, berangkat dari masalah: {masalah}. JANGAN menyebut produk atau merek.",
+    ),
+)
+
+
+def build_product_derived_organic_ideas(
+    queue_rows: list[ProductRow] | None,
+    *,
+    max_ideas: int = 24,
+) -> list[dict[str, str]]:
+    """Turunkan ide organik 'pemanasan' dari masalah di antrean SOFT_AFFILIATE.
+
+    Satu produk menghasilkan beberapa topik organik (pengalaman, kesalahan umum,
+    diskusi, checklist) yang tidak memuat nama produk maupun link.
+    """
+    ideas: list[dict[str, str]] = []
+    for row in queue_rows or []:
+        if row.status != "PENDING":
+            continue
+        if normalize_content_type(row.tipe_konten) != AFFILIATE_CONTENT_TYPE:
+            continue
+        masalah = (row.masalah_dan_keunggulan or "").strip()
+        kategori = (row.kategori or "").strip() or "perlengkapan harian"
+        if not masalah:
+            continue
+        masalah_pendek = masalah.split(".")[0].strip()[:80]
+        for tipe, judul, brief in PRODUCT_DERIVED_ORGANIC_TEMPLATES:
+            ideas.append(
+                {
+                    "tipe_konten": tipe,
+                    "kategori": kategori,
+                    "nama_produk": judul.format(
+                        masalah_pendek=masalah_pendek, kategori=kategori
+                    ),
+                    "masalah_dan_keunggulan": brief.format(
+                        masalah=masalah, kategori=kategori
+                    ),
+                }
+            )
+            if len(ideas) >= max_ideas:
+                return ideas
+    return ideas
+
+
 def build_auto_organic_row(
     sheet_config: dict[str, str],
     *,
     recent_logs: list[dict[str, str]] | None = None,
+    queue_rows: list[ProductRow] | None = None,
 ) -> ProductRow:
     """Bangun ide konten organik otomatis berdasarkan niche saat antrean organik kosong."""
     logs = recent_logs or []
@@ -281,9 +345,10 @@ def build_auto_organic_row(
             last_organic_type = t
             break
 
+    pool = build_product_derived_organic_ideas(queue_rows) + list(DEFAULT_ORGANIC_IDEAS)
     candidates = [
         idea
-        for idea in DEFAULT_ORGANIC_IDEAS
+        for idea in pool
         if idea["nama_produk"].strip().lower() not in recent_topics
     ] or list(DEFAULT_ORGANIC_IDEAS)
 
@@ -352,7 +417,9 @@ def pick_next_product(
                 )
             return row
 
-        auto_organic = build_auto_organic_row(sheet_config, recent_logs=logs)
+        auto_organic = build_auto_organic_row(
+            sheet_config, recent_logs=logs, queue_rows=all_rows
+        )
         print(
             f"[hunter] Antrean ORGANIK kosong -> auto-topik {auto_organic.tipe_konten}: {auto_organic.nama_produk}"
         )
